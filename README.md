@@ -6,7 +6,7 @@ Yerel (localhost:5000) çalışan, **%100 yerel ve API'siz** mimariye sahip Flas
 
 ```
 Proje/
-├── baslat.bat                # Windows tek tıkla başlatıcı
+├── baslat.py                 # Tek tıkla başlatıcı (Python)
 ├── .gitignore
 ├── README.md
 └── ocr-panel/
@@ -28,9 +28,9 @@ Proje/
 
 ## Kurulum
 
-### Yöntem 1: Tek tıkla (Windows)
+### Yöntem 1: Tek tıkla
 
-`baslat.bat` dosyasını çift tıklayın. Sanal ortam (venv) yoksa otomatik oluşturulur, gerekli paketler yüklenir ve `http://127.0.0.1:5000` adresi tarayıcıda açılır.
+`python baslat.py` komutunu çalıştırın (veya dosyayı çift tıklayın). Sanal ortam (venv) yoksa otomatik oluşturulur, gerekli paketler yüklenir ve `http://127.0.0.1:5000` adresi tarayıcıda açılır.
 
 ### Yöntem 2: Elle
 
