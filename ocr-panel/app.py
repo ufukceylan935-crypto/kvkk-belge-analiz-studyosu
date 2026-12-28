@@ -361,24 +361,8 @@ def list_documents():
         return jsonify({"error": f"Listeleme hatası: {str(exc)}"}), 500
 
 
-@app.route("/api/document/<int:doc_id>", methods=["DELETE"])
-def delete_document(doc_id):
-    try:
-        row = get_document_row(doc_id)
-        if row is None:
-            return jsonify({"error": "Belge bulunamadı."}), 404
-        file_path = row["file_path"]
-        with get_db() as conn:
-            conn.execute("DELETE FROM documents WHERE id = ?", (doc_id,))
-        try:
-            if file_path and os.path.exists(file_path):
-                os.remove(file_path)
-        except Exception as exc:
-            logger.warning("Dosya silinemedi %s: %s", file_path, exc)
-        return jsonify({"status": "ok"}), 200
-    except Exception as exc:
-        logger.exception("Silme hatası")
-        return jsonify({"error": f"Silme hatası: {str(exc)}"}), 500
+@app.route("/api/document/<int:doc_id>", methods=["GET"])
+def get_document(doc_id):
     try:
         mask = request.args.get("mask", "0") == "1"
         row = get_document_row(doc_id)
@@ -405,6 +389,26 @@ def delete_document(doc_id):
     except Exception as exc:
         logger.exception("Detay hatası")
         return jsonify({"error": f"Detay hatası: {str(exc)}"}), 500
+
+
+@app.route("/api/document/<int:doc_id>", methods=["DELETE"])
+def delete_document(doc_id):
+    try:
+        row = get_document_row(doc_id)
+        if row is None:
+            return jsonify({"error": "Belge bulunamadı."}), 404
+        file_path = row["file_path"]
+        with get_db() as conn:
+            conn.execute("DELETE FROM documents WHERE id = ?", (doc_id,))
+        try:
+            if file_path and os.path.exists(file_path):
+                os.remove(file_path)
+        except Exception as exc:
+            logger.warning("Dosya silinemedi %s: %s", file_path, exc)
+        return jsonify({"status": "ok"}), 200
+    except Exception as exc:
+        logger.exception("Silme hatası")
+        return jsonify({"error": f"Silme hatası: {str(exc)}"}), 500
 
 
 @app.route("/api/document/<int:doc_id>/text", methods=["PUT", "POST"])
@@ -727,6 +731,11 @@ def too_large(e):
 @app.errorhandler(404)
 def not_found(e):
     return jsonify({"error": "İstenen kaynak bulunamadı."}), 404
+
+
+@app.errorhandler(405)
+def method_not_allowed(e):
+    return jsonify({"error": "Yöntem izin verilmiyor."}), 405
 
 
 @app.errorhandler(500)
