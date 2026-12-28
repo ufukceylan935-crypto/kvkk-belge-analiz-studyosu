@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Belge OCR Stüdyo</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}?v=19">
+</head>
+<body>
+    <div class="studio">
+        <!-- Header Bar -->
+        <header class="studio-header">
+            <div class="nav-brand">
+                <div class="nav-logo">📄</div>
+                <div class="nav-title">
+                    <h1>Belge OCR Stüdyo</h1>
+                    <p>Akıllı Özetleme ve Kişisel Veri Maskeleme</p>
+                </div>
+                <span class="badge-kvkk">🛡️ %100 Yerel & KVKK Uyumlu (Veriler Cihazınızdan Çıkmaz)</span>
+            </div>
+            <div class="nav-controls">
+                <label class="switch">
+                    <input type="checkbox" id="maskToggle" checked>
+                    <span class="slider"></span>
+                    <span class="switch-text">Kişisel Veriyi Maskele</span>
+                </label>
+                <button class="btn btn-ghost" id="historyBtn">Geçmiş Belgeler</button>
+            </div>
+        </header>
+
+        <!-- Compact Upload Zone -->
+        <section class="upload-area">
+            <div class="upload-bar">
+                <div class="drop-zone" id="dropZone">
+                    <div class="dz-icon">📥</div>
+                    <p class="dz-text">Dosyaları buraya sürükleyin veya <strong>dosya seçin</strong></p>
+                    <input type="file" id="fileInput" accept=".png,.jpg,.jpeg,.pdf,.webp" multiple hidden>
+                    <button type="button" class="btn btn-solid" id="browseBtn">Dosya Seç</button>
+                </div>
+                <div class="upload-side">
+                    <div class="file-list" id="fileList"></div>
+                    <div class="batch-progress" id="batchProgress" hidden>
+                        <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+                        <div class="progress-text" id="progressText">0 / 0 belge işlendi</div>
+                    </div>
+                </div>
+            </div>
+            <p class="upload-caption">Maksimum dosya boyutu: 15 MB &bull; PNG, JPG, JPEG, WEBP, PDF</p>
+        </section>
+
+        <!-- Main Split View (50/50) -->
+        <main class="studio-main">
+            <div class="split-pane">
+                <!-- Left: Preview -->
+                <div class="pane-preview">
+                    <div class="preview-wrap">
+                        <div class="preview-head">
+                            <span class="preview-title">Belge Önizleme</span>
+                            <span class="preview-sub" id="previewSub">—</span>
+                        </div>
+                        <div class="preview-frame" id="previewFrame"></div>
+                        <div class="preview-placeholder" id="previewPlaceholder">
+                            <span class="placeholder-icon">📄</span>
+                            <p class="placeholder-text">Bir belge seçin veya yükleyin</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Analysis & Summary -->
+                <div class="pane-analysis">
+                    <div class="analysis-wrap">
+                        <div class="segmented-control">
+                            <button class="seg active" data-tab="summary">Özet</button>
+                            <button class="seg" data-tab="clean">Temizlenmiş</button>
+                            <button class="seg" data-tab="ocr">OCR Metni</button>
+                        </div>
+
+                        <div class="tabs-content" id="dynamic-tabs"></div>
+
+                        <div class="extra-terms-row">
+                            <input type="text" id="extraTermsInput" class="extra-terms-input"
+                                   placeholder="Örn: Şirket Adı, Plaka, Özel Kod (virgülle ayırın)..." autocomplete="off">
+                            <button class="btn btn-primary" id="applyExtraTermsBtn">Uygula</button>
+                        </div>
+                        <div class="extra-terms-info" id="extraTermsInfo"></div>
+
+                        <div class="actions-bar">
+                            <div class="download-group">
+                                <button class="btn btn-outline-sm" onclick="exportDocCurrent('csv')">CSV</button>
+                                <button class="btn btn-outline-sm" onclick="exportDocCurrent('json')">JSON</button>
+                                <button class="btn btn-outline-sm" onclick="exportDocCurrent('md')">MD</button>
+                                <button class="btn btn-outline-sm" onclick="exportDocCurrent('pdf')">A4 PDF</button>
+                                <button class="btn btn-dark-sm" onclick="downloadRedactedPdf()" id="redactedPdfBtn">⬛ Sansürlü PDF İndir</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Previous Results Grid -->
+        <section class="results-area" id="results">
+            <div class="results-grid" id="resultGrid"></div>
+        </section>
+    </div>
+
+    <!-- Hidden documents section (JS compatibility) -->
+    <section id="documentsSection" hidden></section>
+
+    <!-- History Drawer -->
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
+    <aside class="drawer" id="historyDrawer">
+        <div class="drawer-header">
+            <h3>Kayıtlı Belgeler</h3>
+            <button class="drawer-close" id="closeDrawer">✕</button>
+        </div>
+        <div class="drawer-content">
+            <div class="drawer-toolbar">
+                <button class="btn btn-primary" id="exportExcelBtn">Tümünü Excel (.xlsx) İndir</button>
+                <span class="drawer-toolbar-note">Maskeleme anahtarına göre üretilir.</span>
+            </div>
+            <div class="drawer-search">
+                <input type="text" id="drawerSearchInput" class="drawer-search-input"
+                       placeholder="🔍 Belge adı, türü veya içerikte ara..." autocomplete="off">
+            </div>
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Dosya Adı</th>
+                        <th>Boyut</th>
+                        <th>Tür</th>
+                        <th>Tarih</th>
+                        <th>İşlem</th>
+                    </tr>
+                </thead>
+                <tbody id="documentsBody"></tbody>
+            </table>
+            <div class="drawer-footer">
+                <button class="btn btn-ghost" id="refreshDrawerBtn">Yenile</button>
+            </div>
+        </div>
+    </aside>
+
+    <script src="{{ url_for('static', filename='app.js') }}?v=30"></script>
+</body>
+</html>
