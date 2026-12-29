@@ -1,3 +1,4 @@
+<img width="1902" height="857" alt="Ekran görüntüsü 2026-12-28 163125" src="https://github.com/user-attachments/assets/3ef32b54-3861-4436-9561-a10219fd8c31" />
 # Belge OCR ve Akıllı Özetleme Paneli
 
 Yerel (localhost:5000) çalışan, **%100 yerel ve API'siz** mimariye sahip Flask tabanlı belge OCR, temizleme, akıllı özetleme ve dışa aktarım paneli. GPU gerektirmez, veriler cihazınızdan çıkmaz.
