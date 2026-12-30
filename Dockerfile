@@ -17,6 +17,7 @@ COPY ocr-panel /app
 
 # Port ve yazma izni ayarları
 ENV PORT=7860
+ENV CLOUD_MODE=1
 RUN chmod -R 777 /app
 
 EXPOSE 7860

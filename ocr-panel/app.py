@@ -19,6 +19,7 @@ logger = logging.getLogger("ocr-panel")
 from services.ocr_service import OCRService
 from services.cleaner_service import CleanerService
 from services.summary_service import SummaryService, _get_turkish_ner
+from services.kvkk_service import KVKKService
 
 BASE_DIR = Path(__file__).resolve().parent
 UPLOAD_FOLDER = BASE_DIR / "uploads"
@@ -39,6 +40,7 @@ OUTPUT_FOLDER.mkdir(parents=True, exist_ok=True)
 ocr_service = OCRService()
 cleaner_service = CleanerService()
 summary_service = SummaryService()
+kvkk_service = KVKKService()
 
 
 def get_db():
@@ -99,8 +101,8 @@ def init_db():
             for r in rows:
                 st = _build_search_text(
                     r["original_filename"], r["doc_type"] or "",
-                    summary_service.mask_text(r["cleaned_text"] or "", mask_pii=True, use_ner=True),
-                    summary_service._mask_summary(r["summary"] or "", mask_pii=True),
+                    kvkk_service.mask_text(r["cleaned_text"] or "", mask_pii=True, use_ner=True),
+                    kvkk_service._mask_summary(r["summary"] or "", mask_pii=True),
                 )
                 conn.execute("UPDATE documents SET search_text_masked = ? WHERE id = ?", (st, r["id"]))
         except Exception:
@@ -130,8 +132,8 @@ def _normalize_search_text(text):
 
 def _build_search_text(original_filename, doc_type, cleaned_text, summary, mask_pii=False):
     if mask_pii:
-        cleaned_text = summary_service.mask_text(cleaned_text or "", mask_pii=True, use_ner=True)
-        summary = summary_service._mask_summary(summary or "", mask_pii=True)
+        cleaned_text = kvkk_service.mask_text(cleaned_text or "", mask_pii=True, use_ner=True)
+        summary = kvkk_service._mask_summary(summary or "", mask_pii=True)
     return " ".join([
         _normalize_search_text(original_filename),
         _normalize_search_text(doc_type),
@@ -184,8 +186,8 @@ def _save_document(filename, original_filename, file_path, file_size, mime_type,
     ])
     search_text_masked = _build_search_text(
         original_filename, doc_type,
-        summary_service.mask_text(data.get("cleaned_text") or "", mask_pii=True, use_ner=True),
-        summary_service._mask_summary(data.get("summary") or "", mask_pii=True),
+        kvkk_service.mask_text(data.get("cleaned_text") or "", mask_pii=True, use_ner=True),
+        kvkk_service._mask_summary(data.get("summary") or "", mask_pii=True),
     )
     with get_db() as conn:
         cur = conn.execute(
@@ -221,8 +223,8 @@ def _update_text_and_summary(doc_id, ocr_text, mask_pii=False):
     summary, masked_fields = summary_service.summarize(cleaned_text, mask_pii=mask_pii)
 
     if mask_pii:
-        ocr_text = summary_service.mask_text(ocr_text, mask_pii=True)
-        cleaned_text = summary_service.mask_text(cleaned_text, mask_pii=True)
+        ocr_text = kvkk_service.mask_text(ocr_text, mask_pii=True)
+        cleaned_text = kvkk_service.mask_text(cleaned_text, mask_pii=True)
         # summary ve masked_fields zaten summarize içinde maskelendi
 
     stored_fields = masked_fields
@@ -239,8 +241,8 @@ def _update_text_and_summary(doc_id, ocr_text, mask_pii=False):
 
 
 def _mask_export_data(data):
-    data["summary"] = summary_service._mask_summary(data.get("summary") or "", mask_pii=True)
-    data["extracted_fields"] = summary_service.mask_fields(
+    data["summary"] = kvkk_service._mask_summary(data.get("summary") or "", mask_pii=True)
+    data["extracted_fields"] = kvkk_service.mask_fields(
         data.get("extracted_fields") or {}, mask_pii=True
     )
     return data
@@ -311,10 +313,10 @@ def upload():
         data = _process_file(file_path, ext)
 
         if mask_pii:
-            data["ocr_text"] = summary_service.mask_text(data.get("ocr_text") or "", mask_pii=True)
-            data["cleaned_text"] = summary_service.mask_text(data.get("cleaned_text") or "", mask_pii=True)
-            data["summary"] = summary_service._mask_summary(data.get("summary") or "", mask_pii=True)
-            data["extracted_fields"] = summary_service.mask_fields(
+            data["ocr_text"] = kvkk_service.mask_text(data.get("ocr_text") or "", mask_pii=True)
+            data["cleaned_text"] = kvkk_service.mask_text(data.get("cleaned_text") or "", mask_pii=True)
+            data["summary"] = kvkk_service._mask_summary(data.get("summary") or "", mask_pii=True)
+            data["extracted_fields"] = kvkk_service.mask_fields(
                 data.get("extracted_fields") or {}, mask_pii=True
             )
 
@@ -378,10 +380,10 @@ def get_document(doc_id):
         data["extracted_fields"] = masked_fields
 
         if mask:
-            data["cleaned_text"] = summary_service.mask_text(
+            data["cleaned_text"] = kvkk_service.mask_text(
                 data.get("cleaned_text") or "", mask_pii=True
             )
-            data["ocr_text"] = summary_service.mask_text(
+            data["ocr_text"] = kvkk_service.mask_text(
                 data.get("ocr_text") or "", mask_pii=True
             )
 
@@ -491,10 +493,10 @@ def export_document(doc_id):
 
         data = _to_row_dict(row)
         if mask:
-            data["summary"] = summary_service._mask_summary(data.get("summary") or "", mask_pii=True)
-            data["cleaned_text"] = summary_service.mask_text(data.get("cleaned_text") or "", mask_pii=True)
-            data["ocr_text"] = summary_service.mask_text(data.get("ocr_text") or "", mask_pii=True)
-            data["extracted_fields"] = summary_service.mask_fields(
+            data["summary"] = kvkk_service._mask_summary(data.get("summary") or "", mask_pii=True)
+            data["cleaned_text"] = kvkk_service.mask_text(data.get("cleaned_text") or "", mask_pii=True)
+            data["ocr_text"] = kvkk_service.mask_text(data.get("ocr_text") or "", mask_pii=True)
+            data["extracted_fields"] = kvkk_service.mask_fields(
                 data.get("extracted_fields") or {}, mask_pii=True
             )
 
@@ -803,7 +805,7 @@ def redacted_pdf(doc_id):
             sensitive = set()
             words = [str(item[1]).strip() for item in (result or [])]
             full_text = " ".join(words)
-            masked_text = summary_service.mask_text(full_text, mask_pii=True, use_ner=True)
+            masked_text = kvkk_service.mask_text(full_text, mask_pii=True, use_ner=True)
 
             import difflib
             sm = difflib.SequenceMatcher(None, full_text, masked_text)
@@ -834,7 +836,7 @@ def redacted_pdf(doc_id):
                     box = item[0]
                     text = str(item[1])
                     toks = [t.strip(".,;:!?()[]{}\"'") for t in text.split()]
-                    if ("GIZLENDI" in summary_service.mask_text(text, mask_pii=True, use_ner=True).upper()) or \
+                    if ("GIZLENDI" in kvkk_service.mask_text(text, mask_pii=True, use_ner=True).upper()) or \
                        any(t.casefold() in sensitive or any(et in t.casefold() for et in extra_terms_cf)
                            for t in toks if len(t) >= 4):
                         xs = [p[0] for p in box]
@@ -850,7 +852,7 @@ def redacted_pdf(doc_id):
             return resp
 
         ocr_text = row["ocr_text"] or ""
-        masked_text = summary_service.mask_text(ocr_text, mask_pii=True, use_ner=True)
+        masked_text = kvkk_service.mask_text(ocr_text, mask_pii=True, use_ner=True)
 
         doc = fitz.open(file_path)
 
@@ -926,11 +928,11 @@ def redacted_pdf(doc_id):
                 word = w[4].strip(".,;:!?()[]{}\"'")
                 if len(word) < 4:
                     continue
-                masked = summary_service.mask_text(word, mask_pii=True, use_ner=False)
+                masked = kvkk_service.mask_text(word, mask_pii=True, use_ner=False)
                 if masked != word and "GIZLENDI" in masked.upper():
                     sensitive.add(word)
             for line in (page.get_text("text") or "").splitlines():
-                masked_line = summary_service.mask_text(line, mask_pii=True, use_ner=True)
+                masked_line = kvkk_service.mask_text(line, mask_pii=True, use_ner=True)
                 if masked_line != line and "GIZLENDI" in masked_line.upper():
                     for tok in _re.split(r"\s+", line):
                         tok = tok.strip(".,;:!?()[]{}\"'")

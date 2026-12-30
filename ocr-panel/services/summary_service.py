@@ -2,6 +2,8 @@ import logging
 import os
 import re
 
+_CLOUD_MODE = os.environ.get("CLOUD_MODE") == "1"
+
 logger = logging.getLogger("summary_service")
 
 
@@ -686,7 +688,7 @@ class SummaryService:
             ):
                 out_lines.append(self._mask_text(line, use_ner=False, mask_pii=mask_pii))
             else:
-                out_lines.append(self._mask_text(line, use_ner=True, mask_pii=mask_pii))
+                out_lines.append(self._mask_text(line, use_ner=not _CLOUD_MODE, mask_pii=mask_pii))
         masked = "\n".join(out_lines)
         for token, value in enumerate(protected_parts):
             masked = masked.replace(f" __INST{token}__ ", value)
