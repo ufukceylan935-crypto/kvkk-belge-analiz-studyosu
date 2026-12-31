@@ -40,7 +40,7 @@ const savedTheme = localStorage.getItem("theme") || "light";
 applyTheme(savedTheme);
 
 if (themeToggle) {
-    themeToggle.addEventListener("click", () => {
+    if (themeToggle) themeToggle.addEventListener("click", () => {
         const isDark = document.body.classList.contains("dark-mode");
         const newTheme = isDark ? "light" : "dark";
         localStorage.setItem("theme", newTheme);
@@ -57,7 +57,7 @@ function maskParam() {
     return maskToggle.checked ? "1" : "0";
 }
 
-maskToggle.addEventListener("change", () => {
+if (maskToggle) maskToggle.addEventListener("change", () => {
     refreshMaskedDocuments();
 });
 
@@ -84,33 +84,33 @@ async function refreshMaskedDocuments() {
     loadDocuments();
 }
 
-browseBtn.addEventListener("click", (e) => {
+if (browseBtn) browseBtn.addEventListener("click", (e) => {
     e.stopPropagation();
     fileInput.value = "";
     fileInput.click();
 });
 
-fileInput.addEventListener("change", (e) => {
+if (fileInput) fileInput.addEventListener("change", (e) => {
     handleFiles(Array.from(e.target.files));
 });
 
-dropZone.addEventListener("dragover", (e) => {
+if (dropZone) dropZone.addEventListener("dragover", (e) => {
     e.preventDefault();
     dropZone.classList.add("dragover");
 });
 
-dropZone.addEventListener("dragleave", () => {
+if (dropZone) dropZone.addEventListener("dragleave", () => {
     dropZone.classList.remove("dragover");
 });
 
-dropZone.addEventListener("drop", (e) => {
+if (dropZone) dropZone.addEventListener("drop", (e) => {
     e.preventDefault();
     dropZone.classList.remove("dragover");
     handleFiles(Array.from(e.dataTransfer.files));
 });
 
 if (sampleDocBtn) {
-    sampleDocBtn.addEventListener("click", async () => {
+    if (sampleDocBtn) sampleDocBtn.addEventListener("click", async () => {
         sampleDocBtn.disabled = true;
         sampleDocBtn.textContent = "⏳ İşleniyor...";
         try {
@@ -132,6 +132,8 @@ if (sampleDocBtn) {
         }
     });
 }
+
+function handleFiles(files) {
 const valid = files.filter(f => {
     const ext = f.name.split(".").pop().toLowerCase();
     return ["png", "jpg", "jpeg", "pdf", "webp"].includes(ext);
@@ -703,7 +705,7 @@ window.exportExcel = async () => {
 };
 
 if (exportExcelBtn) {
-    exportExcelBtn.addEventListener("click", exportExcel);
+    if (exportExcelBtn) exportExcelBtn.addEventListener("click", exportExcel);
 }
 
 function downloadBlob(blob, fileName) {
@@ -810,23 +812,23 @@ window.viewDocument = async (id) => {
 };
 
 // Drawer controls
-historyBtn.addEventListener("click", () => {
+if (historyBtn) historyBtn.addEventListener("click", () => {
     drawerBackdrop.classList.add("active");
     historyDrawer.classList.add("active");
     loadDocuments();
 });
 
-closeDrawer.addEventListener("click", () => {
+if (closeDrawer) closeDrawer.addEventListener("click", () => {
     drawerBackdrop.classList.remove("active");
     historyDrawer.classList.remove("active");
 });
 
-drawerBackdrop.addEventListener("click", () => {
+if (drawerBackdrop) drawerBackdrop.addEventListener("click", () => {
     drawerBackdrop.classList.remove("active");
     historyDrawer.classList.remove("active");
 });
 
-refreshDrawerBtn.addEventListener("click", () => {
+if (refreshDrawerBtn) refreshDrawerBtn.addEventListener("click", () => {
     if (drawerSearchInput) drawerSearchInput.value = "";
     loadDocuments();
 });
@@ -835,7 +837,7 @@ if (refreshBtn) refreshBtn.addEventListener("click", loadDocuments);
 
 let drawerSearchTimer = null;
 if (drawerSearchInput) {
-    drawerSearchInput.addEventListener("input", () => {
+    if (drawerSearchInput) drawerSearchInput.addEventListener("input", () => {
         clearTimeout(drawerSearchTimer);
         const q = drawerSearchInput.value.trim();
         drawerSearchTimer = setTimeout(() => loadDocuments(q), 300);
