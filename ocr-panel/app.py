@@ -989,6 +989,11 @@ def redacted_pdf(doc_id):
     except Exception as exc:
         logger.exception("Sansürlü PDF hatası")
         return jsonify({"error": f"Sansürlü PDF hatası: {str(exc)}"}), 500
+@app.route("/google9503c623aa7875cc.html")
+def google_verify():
+    return "google-site-verification: google9503c623aa7875cc.html", 200, {"Content-Type": "text/html; charset=utf-8"}
+
+
 if __name__ == "__main__":
     init_db()
     backfill_empty()
