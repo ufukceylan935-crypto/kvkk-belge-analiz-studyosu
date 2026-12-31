@@ -337,7 +337,7 @@ Adres: Atatürk Mah. Cumhuriyet Cad. No: 15 Daire: 3 Giresun
         y = 50
         for line in sample_text.split("\n"):
             if font_path:
-                page.insert_text((50, y), line, fontsize=11, fontfile=font_path)
+                page.insert_text((50, y), line, fontsize=11, fontname="custom", fontfile=font_path)
             else:
                 page.insert_text((50, y), line, fontsize=11)
             y += 16

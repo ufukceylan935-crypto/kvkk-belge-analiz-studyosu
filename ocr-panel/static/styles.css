@@ -1207,7 +1207,22 @@ body {
     color: #FFFFFF;
 }
 
-/* Karanlık Mod */
+.studio-header .switch-text {
+    color: #FFFFFF;
+}
+
+.studio-header .btn-ghost#historyBtn,
+.studio-header #historyBtn {
+    color: #FFFFFF;
+    border-color: rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.studio-header .btn-ghost#historyBtn:hover,
+.studio-header #historyBtn:hover {
+    background: rgba(255, 255, 255, 0.22);
+    color: #FFFFFF;
+}
 body.dark-mode {
     background: linear-gradient(135deg, #0B1120 0%, #111827 100%);
     color: #E2E8F0;
