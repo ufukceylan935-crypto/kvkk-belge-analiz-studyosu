@@ -323,9 +323,23 @@ Adres: Atatürk Mah. Cumhuriyet Cad. No: 15 Daire: 3 Giresun
 """
         doc = _fitz.open()
         page = doc.new_page(width=595, height=842)
+        # Türkçe karakter desteği için Unicode font bul
+        font_path = None
+        for candidate in [
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+            "C:/Windows/Fonts/arial.ttf",
+            "C:/Windows/Fonts/tahoma.ttf",
+        ]:
+            if os.path.exists(candidate):
+                font_path = candidate
+                break
+
         y = 50
         for line in sample_text.split("\n"):
-            page.insert_text((50, y), line, fontsize=11)
+            if font_path:
+                page.insert_text((50, y), line, fontsize=11, fontfile=font_path)
+            else:
+                page.insert_text((50, y), line, fontsize=11)
             y += 16
         pdf_bytes = doc.write()
         doc.close()
