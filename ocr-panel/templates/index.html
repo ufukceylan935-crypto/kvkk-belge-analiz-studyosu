@@ -19,27 +19,29 @@
                     <h1>Belge OCR Stüdyo</h1>
                     <p>Akıllı Özetleme ve Kişisel Veri Maskeleme</p>
                 </div>
-                <span class="badge-kvkk">🛡️ %100 Yerel & KVKK Uyumlu (Veriler Cihazınızdan Çıkmaz)</span>
+                <span class="badge-kvkk">{% if cloud_mode %}🛡️ KVKK Uyumlu Güvenli İşleme — Yüklenen Belgeler 15 Dk İçinde Otomatik Silinir{% else %}🛡️ %100 Yerel & KVKK Uyumlu (Veriler Cihazınızdan Çıkmaz){% endif %}</span>
             </div>
-            <div class="nav-controls">
-                <label class="switch">
-                    <input type="checkbox" id="maskToggle" checked>
-                    <span class="slider"></span>
-                    <span class="switch-text">Kişisel Veriyi Maskele</span>
-                </label>
-                <button class="btn btn-ghost" id="historyBtn">Geçmiş Belgeler</button>
-            </div>
+<div class="nav-controls">
+    <button class="btn btn-ghost theme-toggle" id="themeToggle" title="Tema değiştir">🌙</button>
+    <label class="switch">
+        <input type="checkbox" id="maskToggle" checked>
+        <span class="slider"></span>
+        <span class="switch-text">Kişisel Veriyi Maskele</span>
+    </label>
+    <button class="btn btn-ghost" id="historyBtn">Geçmiş Belgeler</button>
+</div>
         </header>
 
         <!-- Compact Upload Zone -->
         <section class="upload-area">
             <div class="upload-bar">
-                <div class="drop-zone" id="dropZone">
-                    <div class="dz-icon">📥</div>
-                    <p class="dz-text">Dosyaları buraya sürükleyin veya <strong>dosya seçin</strong></p>
-                    <input type="file" id="fileInput" accept=".png,.jpg,.jpeg,.pdf,.webp" multiple hidden>
-                    <button type="button" class="btn btn-solid" id="browseBtn">Dosya Seç</button>
-                </div>
+<div class="drop-zone" id="dropZone">
+    <div class="dz-icon">📥</div>
+    <p class="dz-text">Dosyaları buraya sürükleyin veya <strong>dosya seçin</strong></p>
+    <input type="file" id="fileInput" accept=".png,.jpg,.jpeg,.pdf,.webp" multiple hidden>
+    <button type="button" class="btn btn-solid" id="browseBtn">Dosya Seç</button>
+    <button type="button" class="btn btn-primary" id="sampleDocBtn" style="margin-left:0.5rem;">✨ Örnek Belge ile Dene</button>
+</div>
                 <div class="upload-side">
                     <div class="file-list" id="fileList"></div>
                     <div class="batch-progress" id="batchProgress" hidden>
@@ -78,7 +80,35 @@
                             <button class="seg" data-tab="ocr">OCR Metni</button>
                         </div>
 
-                        <div class="tabs-content" id="dynamic-tabs"></div>
+                        <div class="tabs-content" id="dynamic-tabs">
+    <div class="empty-state-guide" id="emptyStateGuide">
+        <h3>🚀 3 Adımda Başlayın</h3>
+        <div class="guide-steps">
+            <div class="guide-step">
+                <div class="step-num">1</div>
+                <div class="step-text">
+                    <strong>Belge veya Görsel Yükle</strong>
+                    <span>PNG, JPG, PDF veya WEBP dosyanızı sürükleyin</span>
+                </div>
+            </div>
+            <div class="guide-step">
+                <div class="step-num">2</div>
+                <div class="step-text">
+                    <strong>Yapay Zeka & KVKK Taraması</strong>
+                    <span>OCR + KVKK maskeleme otomatik çalışır</span>
+                </div>
+            </div>
+            <div class="guide-step">
+                <div class="step-num">3</div>
+                <div class="step-text">
+                    <strong>Kalıcı Siyah Şeritli PDF İndir</strong>
+                    <span>Sansürlü PDF'i tek tıkla indirin</span>
+                </div>
+            </div>
+        </div>
+        <p class="guide-hint">💡 Veya "✨ Örnek Belge ile Dene" butonuna tıklayarak canlı demoyu test edin.</p>
+    </div>
+</div>
 
                         <div class="extra-terms-row">
                             <input type="text" id="extraTermsInput" class="extra-terms-input"

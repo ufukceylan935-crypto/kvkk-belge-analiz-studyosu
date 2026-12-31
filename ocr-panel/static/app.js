@@ -22,7 +22,31 @@ const drawerSearchInput = document.getElementById("drawerSearchInput");
 const batchProgress = document.getElementById("batchProgress");
 const progressBar = document.getElementById("progressBar");
 const progressText = document.getElementById("progressText");
-const exportExcelBtn = document.getElementById("exportExcelBtn");
+const themeToggle = document.getElementById("themeToggle");
+const sampleDocBtn = document.getElementById("sampleDocBtn");
+
+// Tema yönetimi
+function applyTheme(theme) {
+    if (theme === "dark") {
+        document.body.classList.add("dark-mode");
+        if (themeToggle) themeToggle.textContent = "☀️";
+    } else {
+        document.body.classList.remove("dark-mode");
+        if (themeToggle) themeToggle.textContent = "🌙";
+    }
+}
+
+const savedTheme = localStorage.getItem("theme") || "light";
+applyTheme(savedTheme);
+
+if (themeToggle) {
+    themeToggle.addEventListener("click", () => {
+        const isDark = document.body.classList.contains("dark-mode");
+        const newTheme = isDark ? "light" : "dark";
+        localStorage.setItem("theme", newTheme);
+        applyTheme(newTheme);
+    });
+}
 
 let selectedFiles = [];
 let currentDocId = null;
@@ -85,7 +109,29 @@ dropZone.addEventListener("drop", (e) => {
     handleFiles(Array.from(e.dataTransfer.files));
 });
 
-function handleFiles(files) {
+if (sampleDocBtn) {
+    sampleDocBtn.addEventListener("click", async () => {
+        sampleDocBtn.disabled = true;
+        sampleDocBtn.textContent = "⏳ İşleniyor...";
+        try {
+            const res = await fetch(`${API_BASE}/api/sample-document`, { method: "POST" });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || "Örnek belge işlenemedi");
+            renderResult(data);
+            loadIntoSplitView(data);
+            documentsSection.hidden = false;
+            loadDocuments();
+            // Rehberi gizle
+            const guide = document.getElementById("emptyStateGuide");
+            if (guide) guide.style.display = "none";
+        } catch (err) {
+            alert(err.message);
+        } finally {
+            sampleDocBtn.disabled = false;
+            sampleDocBtn.textContent = "✨ Örnek Belge ile Dene";
+        }
+    });
+}
 const valid = files.filter(f => {
     const ext = f.name.split(".").pop().toLowerCase();
     return ["png", "jpg", "jpeg", "pdf", "webp"].includes(ext);
@@ -130,6 +176,8 @@ async function processAll() {
 
     resultsSection.hidden = false;
     resultGrid.innerHTML = "";
+    const guide = document.getElementById("emptyStateGuide");
+    if (guide) guide.style.display = "none";
 
     const total = selectedFiles.length;
     let completed = 0;
@@ -184,6 +232,8 @@ async function processFile(file) {
 }
 
 function loadIntoSplitView(data) {
+    const guide = document.getElementById("emptyStateGuide");
+    if (guide) guide.style.display = "none";
     currentDocId = data.id;
     previewPlaceholder.style.display = "none";
     previewFrame.style.display = "block";

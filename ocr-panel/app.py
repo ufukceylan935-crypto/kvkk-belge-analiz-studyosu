@@ -277,7 +277,8 @@ def _excel_column_width(values, min_width=12, max_width=60):
 
 @app.route("/")
 def index():
-    return render_template("index.html")
+    cloud_mode = os.environ.get("CLOUD_MODE") == "1"
+    return render_template("index.html", cloud_mode=cloud_mode)
 
 
 @app.route("/favicon.ico")
@@ -285,8 +286,67 @@ def favicon():
     return "", 204
 
 
-@app.route("/api/upload", methods=["POST"])
-def upload():
+@app.route("/api/sample-document", methods=["POST"])
+def sample_document():
+    """Örnek belge oluştur ve işle (ziyaretçiler için demo)."""
+    try:
+        import fitz as _fitz
+        sample_text = """YÜKSEKÖĞRETİM KURULU BAŞKANLIĞI
+17.12.2026
+ÖĞRENCİ BELGESİ
+Adı / Soyadı
+AHMET YILMAZ
+Anne Adı
+FATMA
+Baba Adı
+MEHMET
+Doğum Tarihi / Uyruğu
+25.03.2003 / TÜRKİYE CUMHURİYETİ
+Kayıt Tarihi
+22.08.2022
+Eğitim Türü / Öğrenim Süresi
+İKİNCİ ÖĞRETİM / 2
+40231521424
+T.C. Kimlik No
+İlgili Makama
+: Aktif Öğrenci
+Öğrencilik Durumu
+Sınıf
+: 2. SINIF
+Program
+GİRESUN ÜNİVERSİTESİ/TEKNİK BİLİMLER MESLEK
+YÜKSEKOKULU/BİLGİSAYAR TEKNOLOJİLERİ BÖLÜMÜ
+IBAN: TR330006100519786457841326
+Telefon: 0532 123 45 67
+E-posta: ahmet.yilmaz@example.com
+Adres: Atatürk Mah. Cumhuriyet Cad. No: 15 Daire: 3 Giresun
+"""
+        doc = _fitz.open()
+        page = doc.new_page(width=595, height=842)
+        y = 50
+        for line in sample_text.split("\n"):
+            page.insert_text((50, y), line, fontsize=11)
+            y += 16
+        pdf_bytes = doc.write()
+        doc.close()
+
+        timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S_%f")
+        filename = f"{timestamp}_ornek_belge.pdf"
+        file_path = str(UPLOAD_FOLDER / filename)
+        with open(file_path, "wb") as f:
+            f.write(pdf_bytes)
+
+        file_size = os.path.getsize(file_path)
+        mime_type = "application/pdf"
+        ext = "pdf"
+
+        data = _process_file(file_path, ext)
+        response = _save_document(filename, "ornek_belge.pdf", file_path, file_size, mime_type, data)
+        response["message"] = "Örnek belge başarıyla işlendi."
+        return jsonify(response), 201
+    except Exception as exc:
+        logger.exception("Örnek belge hatası")
+        return jsonify({"error": f"Örnek belge işlenemedi: {str(exc)}"}), 500
     if "file" not in request.files:
         return jsonify({"error": "Dosya gönderilmedi. 'file' alanı gereklidir."}), 400
 
@@ -745,7 +805,40 @@ def server_error(e):
     return jsonify({"error": "Sunucu hatası oluştu."}), 500
 
 
-def backfill_empty():
+def cleanup_old_uploads(max_age_minutes=15):
+    """15 dakikadan eski geçici yüklemeleri otomatik temizle (sadece CLOUD_MODE'da)."""
+    if not (os.environ.get("CLOUD_MODE") == "1"):
+        return
+    try:
+        cutoff = datetime.utcnow().timestamp() - (max_age_minutes * 60)
+        for f in UPLOAD_FOLDER.glob("*"):
+            if f.is_file() and f.stat().st_mtime < cutoff:
+                try:
+                    f.unlink()
+                except Exception:
+                    pass
+        # DB'den de eski kayıtları temizle
+        with get_db() as conn:
+            old_rows = conn.execute(
+                "SELECT id, file_path FROM documents WHERE created_at < ?",
+                (datetime.utcfromtimestamp(cutoff).isoformat(),),
+            ).fetchall()
+            for r in old_rows:
+                try:
+                    if r["file_path"] and os.path.exists(r["file_path"]):
+                        os.remove(r["file_path"])
+                except Exception:
+                    pass
+                conn.execute("DELETE FROM documents WHERE id = ?", (r["id"],))
+    except Exception as exc:
+        logger.warning("Temizlik hatası: %s", exc)
+
+
+@app.before_request
+def _auto_cleanup():
+    # Her istekte hafif temizlik (sadece cloud modda aktif)
+    if os.environ.get("CLOUD_MODE") == "1":
+        cleanup_old_uploads()
     """Başlangıçta boş OCR metni olan kayıtları yeniden işle."""
     try:
         with get_db() as conn:
