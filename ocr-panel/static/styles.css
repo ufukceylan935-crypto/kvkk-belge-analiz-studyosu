@@ -307,8 +307,9 @@ body {
 
 /* Left: Preview */
 .pane-preview {
-    display: flex;
-    flex-direction: column;
+    position: sticky;
+    top: 20px;
+    align-self: flex-start;
 }
 
 .preview-wrap {
@@ -343,12 +344,13 @@ body {
 }
 
 .preview-frame {
-    flex: 1;
+    flex: none;
+    height: 750px;
+    background: #F8FAFC;
     min-height: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #f8fafc;
 }
 
 .preview-frame embed,
