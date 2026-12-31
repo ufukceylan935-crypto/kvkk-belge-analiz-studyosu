@@ -839,33 +839,7 @@ def _auto_cleanup():
     # Her istekte hafif temizlik (sadece cloud modda aktif)
     if os.environ.get("CLOUD_MODE") == "1":
         cleanup_old_uploads()
-    """Başlangıçta boş OCR metni olan kayıtları yeniden işle."""
-    try:
-        with get_db() as conn:
-            rows = conn.execute(
-                """SELECT id, file_path, ocr_text FROM documents
-                   WHERE ocr_text IS NULL OR ocr_text = '' OR summary = '' OR summary = 'Metin çıkarılamadı — OCR motoru kontrol edilmeli.'"""
-            ).fetchall()
-        if not rows:
-            logger.info("Backfill: işlenecek boş kayıt yok.")
-            return 0
-        count = 0
-        for row in rows:
-            file_path = row["file_path"]
-            if not os.path.exists(file_path):
-                continue
-            ext = os.path.splitext(file_path)[1].lstrip(".").lower()
-            try:
-                data = _process_file(file_path, ext)
-                _update_text_and_summary(row["id"], data["ocr_text"])
-                count += 1
-            except Exception as exc:
-                logger.warning("Backfill satır %s atlandı: %s", row["id"], exc)
-        logger.info("Backfill: %d kayıt yeniden işlendi.", count)
-        return count
-    except Exception as exc:
-        logger.exception("Backfill hatası")
-        return 0
+    return None
 
 
 @app.route("/api/document/<int:doc_id>/redacted-pdf", methods=["GET"])
