@@ -1,4 +1,5 @@
-<img width="1902" height="857" alt="Ekran görüntüsü 2026-12-28 163125" src="https://github.com/user-attachments/assets/3ef32b54-3861-4436-9561-a10219fd8c31" />
+🌐 🌐 **Canlı Web Uygulaması (Ücretsiz Deneyin):** [https://kvkk-belge-analiz-studyosu.onrender.com](https://kvkk-belge-analiz-studyosu.onrender.com)
+<img width="1910" height="866" alt="Ekran görüntüsü 2026-12-28 154021" src="https://github.com/user-attachments/assets/fb62b6e0-0a76-4f27-a51f-dc49d9ed7afb" />
 # Belge OCR ve Akıllı Özetleme Paneli
 
 Yerel (localhost:5000) çalışan, **%100 yerel ve API'siz** mimariye sahip Flask tabanlı belge OCR, temizleme, akıllı özetleme ve dışa aktarım paneli. GPU gerektirmez, veriler cihazınızdan çıkmaz.
