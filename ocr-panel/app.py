@@ -291,35 +291,17 @@ def sample_document():
     """Örnek belge oluştur ve işle (ziyaretçiler için demo)."""
     try:
         import fitz as _fitz
-        sample_text = """YÜKSEKÖĞRETİM KURULU BAŞKANLIĞI
-17.12.2026
-ÖĞRENCİ BELGESİ
-Adı / Soyadı
-AHMET YILMAZ
-Anne Adı
-FATMA
-Baba Adı
-MEHMET
-Doğum Tarihi / Uyruğu
-25.03.2003 / TÜRKİYE CUMHURİYETİ
-Kayıt Tarihi
-22.08.2022
-Eğitim Türü / Öğrenim Süresi
-İKİNCİ ÖĞRETİM / 2
-40231521424
-T.C. Kimlik No
-İlgili Makama
-: Aktif Öğrenci
-Öğrencilik Durumu
-Sınıf
-: 2. SINIF
-Program
-GİRESUN ÜNİVERSİTESİ/TEKNİK BİLİMLER MESLEK
-YÜKSEKOKULU/BİLGİSAYAR TEKNOLOJİLERİ BÖLÜMÜ
-IBAN: TR330006100519786457841326
-Telefon: 0532 123 45 67
-E-posta: ahmet.yilmaz@example.com
-Adres: Atatürk Mah. Cumhuriyet Cad. No: 15 Daire: 3 Giresun
+        sample_text = """ÖRNEK İŞ BAŞVURU VE ÖN BİLGİLENDİRME FORMU (TEST BELGESİ)
+
+Ad Soyad: Ahmet Yılmaz
+T.C. Kimlik No: 11111111110
+Doğum Tarihi: 15.05.1995
+Telefon: 0532 000 00 00
+E-posta: ahmet.yilmaz@ornekfirma.com
+IBAN: TR33 0006 1005 1978 6457 8413 26
+Adres: Atatürk Mah. Cumhuriyet Cad. No: 10 Kadıköy / İstanbul
+
+Not: Bu belge KVKK Belge Analiz Stüdyosu demo testi için üretilmiş tamamen kurgusal bir dokümandır.
 """
         doc = _fitz.open()
         page = doc.new_page(width=595, height=842)
